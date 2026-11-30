@@ -1,14 +1,17 @@
 name: Windows EXE
 
-# Desktop pipeline (Tauri + Rust): releases (v* tags), manual runs, and desktop-side changes.
+# Desktop pipeline (Tauri + Rust): v* tags, manual runs, and changes to the Rust shell or the shared UI.
 on:
   push:
     tags: ["v*"]
     branches: [main]
     paths:
       - "src-tauri/**"
-      - "src/desktop/**"
-      - ".github/workflows/desktop.yml"
+      - "src/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows.yml"
   workflow_dispatch:
 
 concurrency:
