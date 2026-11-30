@@ -1,14 +1,14 @@
 name: Web app → GitHub Pages
 
 # Web pipeline: deploys the built site (dist/) to GitHub Pages.
-# Native-only changes (android/**) don't trigger it.
+# Native-only changes (android/**, src-tauri/**) don't trigger it.
 # Requires Settings → Pages → Source = "GitHub Actions".
 on:
   push:
     branches: [main]
     paths-ignore:
-      - "desktop/**"
-      - ".github/workflows/desktop.yml"
+      - "src-tauri/**"
+      - ".github/workflows/windows.yml"
       - "android/**"
       - "capacitor.config.json"
       - ".github/workflows/android.yml"

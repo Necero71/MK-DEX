@@ -8,6 +8,7 @@ import { attachToolbar } from "./toolbar";
 import type { PhoneLink } from "./link/types";
 import { TcpPhone } from "./net/native-tcp";
 import { enableWifi, parseHostPort } from "./net/wifi";
+import { isTauri, syncWindowFullscreen } from "./desktop/bridge";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -96,7 +97,8 @@ function showError(msg?: string) {
 
 // ---------- backend chip ----------
 const backend = usbBackend();
-ui.backend.textContent = { webusb: "WEBUSB", native: "ANDROID APP", none: "NO USB" }[backend];
+ui.backend.textContent = { webusb: "WEBUSB", native: isTauri() ? "DESKTOP APP" : "ANDROID APP", none: "NO USB" }[backend];
+if (isTauri()) void syncWindowFullscreen();
 ui.backend.dataset.state = backend;
 if (backend === "none") {
   ui.connect.disabled = true;
@@ -243,7 +245,7 @@ $("retry-cancel").addEventListener("click", () => {
   void stopByUser();
 });
 
-// ---------- Wi-Fi (APK only: needs native TCP sockets) ----------
+// ---------- Wi-Fi (APK and desktop app: needs native TCP sockets) ----------
 if (backend === "native") {
   ui.wifi.hidden = false;
   try { ui.wifiHost.value = localStorage.getItem(WIFI_KEY) ?? ""; } catch { /* no storage */ }

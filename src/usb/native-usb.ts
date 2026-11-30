@@ -6,6 +6,7 @@
  * @yume-chan/adb-daemon-webusb actually calls.
  */
 import { registerPlugin, type PluginListenerHandle } from "@capacitor/core";
+import { isTauri, tauriUsb } from "../desktop/bridge";
 
 interface NativeEndpoint { endpointNumber: number; direction: "in" | "out"; packetSize: number; type: string }
 interface NativeAlternate {
@@ -43,7 +44,8 @@ export interface MkUsbPlugin {
   ): Promise<PluginListenerHandle>;
 }
 
-export const MkUsb = registerPlugin<MkUsbPlugin>("MkUsb");
+/** Android: the Java plugin. Desktop app: the Rust commands in src-tauri. */
+export const MkUsb: MkUsbPlugin = isTauri() ? tauriUsb() : registerPlugin<MkUsbPlugin>("MkUsb");
 
 // ---- base64 helpers (Capacitor bridge is JSON) ----
 export function b64ToBytes(b64: string): Uint8Array {

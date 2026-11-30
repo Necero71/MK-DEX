@@ -4,6 +4,7 @@ import {
   AdbDaemonWebUsbDeviceManager,
 } from "@yume-chan/adb-daemon-webusb";
 import { NativeUsb } from "./native-usb";
+import { isTauri } from "../desktop/bridge";
 import type { PhoneLink } from "../link/types";
 
 export type UsbBackend = "webusb" | "native" | "none";
@@ -11,6 +12,7 @@ export type UsbBackend = "webusb" | "native" | "none";
 let native: NativeUsb | undefined;
 
 export function usbBackend(): UsbBackend {
+  if (isTauri()) return "native"; // desktop app: USB through Rust
   if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") return "native";
   if (typeof navigator !== "undefined" && "usb" in navigator) return "webusb";
   return "none";
@@ -19,6 +21,7 @@ export function usbBackend(): UsbBackend {
 /**
  * Ask the user to pick the DeX phone.
  * Browser: Chrome's WebUSB chooser. APK: Android's USB permission dialog.
+ * Desktop app: the first phone with ADB on, opened from Rust.
  */
 export async function pickPhone(): Promise<PhoneLink | undefined> {
   const d = await pickUsbDevice();
@@ -58,7 +61,7 @@ async function pickUsbDevice(): Promise<AdbDaemonWebUsbDevice | undefined> {
       return devices.find((d) => (d.raw as unknown as { deviceId: number }).deviceId === info.deviceId) ?? devices[0];
     }
     default:
-      throw new Error("No USB access here. Use Chrome/Edge on desktop or Android, or the MK-DEX Android app.");
+      throw new Error("No USB access here. Use Chrome/Edge, the MK-DEX desktop app, or the MK-DEX Android app.");
   }
 }
 

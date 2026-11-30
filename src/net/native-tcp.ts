@@ -1,8 +1,9 @@
-/** TCP sockets for the APK via the MkTcp Capacitor plugin (WebViews have no raw sockets). */
+/** TCP sockets for the APK (MkTcp Capacitor plugin) and the desktop app (Rust), since webviews have no raw sockets. */
 import { registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 import { ReadableStream, type ReadableStreamDefaultController } from "@yume-chan/stream-extra";
 import type { AdbDaemonConnection } from "@yume-chan/adb";
 import { b64ToBytes, bytesToB64 } from "../usb/native-usb";
+import { isTauri, tauriTcp } from "../desktop/bridge";
 import type { PhoneLink } from "../link/types";
 import { adbConnectionFromSocket, type ByteSocket } from "./adb-stream";
 
@@ -15,7 +16,7 @@ export interface MkTcpPlugin {
   addListener(event: "closed", cb: (e: { id: number; error?: string }) => void): Promise<PluginListenerHandle>;
 }
 
-export const MkTcp = registerPlugin<MkTcpPlugin>("MkTcp");
+export const MkTcp: MkTcpPlugin = isTauri() ? tauriTcp() : registerPlugin<MkTcpPlugin>("MkTcp");
 
 const sinks = new Map<number, ReadableStreamDefaultController<Uint8Array>>();
 let listening: Promise<unknown> | undefined;
