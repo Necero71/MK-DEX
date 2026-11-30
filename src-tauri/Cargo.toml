@@ -1,0 +1,32 @@
+[package]
+name = "mk-dex"
+version = "0.4.0"
+description = "MK-DEX desktop: any screen into a Samsung DeX display."
+authors = ["Mavro Kinetic"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "mk_dex_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+nusb = "0.2"
+futures-lite = "2"
+tokio = { version = "1", features = ["net", "io-util", "time", "sync", "rt", "macros"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

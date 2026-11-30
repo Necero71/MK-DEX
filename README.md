@@ -20,7 +20,7 @@ No root. Nothing to install on the phone.
 | Display device | How | USB access |
 |---|---|---|
 | Windows / macOS / Linux / ChromeOS | Open the web app in **Chrome or Edge** (installable as a PWA) | WebUSB |
-| Windows (desktop app) | **MK-DEX .exe** (portable or installer) | WebUSB |
+| Windows / Linux (desktop app) | **MK-DEX** (Tauri/Rust): portable `.exe`, `-setup.exe` or `.msi` | Rust (nusb) |
 | Android tablet / phone | **Chrome** (web app) *or* the **MK-DEX APK** | WebUSB / native UsbManager plugin |
 | Firefox / Safari / iOS | ❌ no WebUSB | — |
 
@@ -61,18 +61,28 @@ Cable-free after a one-time USB step. Only works in the **APK**, because browser
 
 ## Windows app
 
-Get it from **Actions → Windows EXE** (artifact) or a `v*` release. To build it yourself on Windows:
+Built with **Tauri 2 + Rust** (it replaced Electron in v0.4). It's about 10 MB instead of about 100 MB, and USB and Wi-Fi sockets run in Rust:
+
+- `src-tauri/src/usb.rs` covers the ADB USB link via [nusb](https://github.com/kevinmehall/nusb). The webview has no WebUSB, so this mirrors `MkUsbPlugin.java`.
+- `src-tauri/src/tcp.rs` handles raw TCP for **Wi-Fi mode**, which now works on desktop too.
+- The UI is the same web build. `src/desktop/bridge.ts` routes `MkUsb`/`MkTcp` calls to Rust.
+
+Get it from **Actions → Windows EXE** (artifact) or a `v*` release:
+
+- `MK-DEX-portable.exe` runs with no install. It needs WebView2, which comes with Windows 10/11.
+- `MK-DEX_x.y.z_x64-setup.exe` or `.msi` installs it.
+
+Build it yourself on Windows. You need [Rust](https://rustup.rs) and the VS C++ build tools:
 
 ```bash
 npm install
-cd desktop
-npm install
-npm run dist      # .exe files land in desktop/out/
+npm run desktop:build   # installers in src-tauri/target/release/bundle/
 ```
 
-- USB only; Wi-Fi mode is still Android-app only.
-- The `.exe` isn't code-signed, so SmartScreen may warn: **More info → Run anyway**.
-- Close other ADB users first (`adb kill-server`).
+- The phone's ADB interface needs a **WinUSB** driver: the Google USB Driver, or Zadig. This is the same rule Chrome's WebUSB had.
+- Close other ADB users first (`adb kill-server`, Android Studio, scrcpy).
+- On first connect the phone asks **Allow USB debugging?** again, because the desktop app has a fresh ADB key.
+- The `.exe` isn't code-signed, so SmartScreen may warn. Click **More info → Run anyway**.
 
 ## Develop
 
@@ -82,9 +92,8 @@ npm run dev          # http://localhost:5173 (WebUSB needs localhost or https)
 npm test
 npm run build
 
-# Windows desktop shell (Electron)
-cd desktop && npm install && npm start
-cd ..
+# Desktop app (Tauri/Rust, hot reload)
+npm run desktop:dev
 
 # Android
 npm run android:sync # build + copy into android/
@@ -99,14 +108,16 @@ src/
   dex/session.ts     ADB auth → push server → virtual display → decode
   dex/input.ts       pointer / wheel / keyboard → scrcpy control messages
   dex/display.ts     resolution + DPI maths
-  usb/index.ts       picks WebUSB or the native bridge
+  usb/index.ts       picks WebUSB or the native bridge (Android plugin / Rust)
   usb/native-usb.ts  WebUSB-compatible shim over the MkUsb plugin
   net/adb-stream.ts  ADB packet framing over a TCP byte stream
   net/native-tcp.ts  MkTcp plugin → socket → PhoneLink
   net/wifi.ts        enable tcpip 5555 over USB, pick the phone's IP
-desktop/
-  main.cjs           Electron shell: app:// origin, USB permissions
-  copy-web.cjs       copies dist/ into the desktop app
+  desktop/bridge.ts  desktop app: MkUsb/MkTcp → Rust commands, window fullscreen
+src-tauri/src/
+  lib.rs             Tauri shell: window, single instance, command wiring
+  usb.rs             nusb: list/open/claim/bulk transfers, hotplug events
+  tcp.rs             tokio TCP sockets for ADB over Wi-Fi
 android/app/src/main/java/com/mavrokinetic/mkdex/
   MkUsbPlugin.java   UsbManager ↔ JS (permission, claim, bulk transfers)
   MkTcpPlugin.java   raw TCP sockets ↔ JS (ADB over Wi-Fi)
@@ -119,7 +130,7 @@ android/app/src/main/java/com/mavrokinetic/mkdex/
 - [x] v0.2 — Wi-Fi mode in the APK (enable over USB once, then cable-free)
 - [ ] Wi-Fi pairing with no cable at all (Android 11+ Wireless debugging + TLS)
 - [x] v0.3 — Windows desktop app (Electron, WebUSB)
-- [ ] Desktop: bundled adb for one-click, Wi-Fi mode
+- [x] v0.4 — Desktop app rewritten on Tauri + Rust (USB + Wi-Fi in Rust, ~10× smaller)
 - [ ] **Miracast receiver mode** so the device shows up under DeX → Wireless — see [docs/MIRACAST.md](docs/MIRACAST.md)
 
 ## Credits & licence

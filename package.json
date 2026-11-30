@@ -1,6 +1,6 @@
 {
   "name": "mk-dex",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "MK-DEX — turn any screen into a Samsung DeX display (scrcpy virtual display over USB or Wi-Fi).",
   "type": "module",
@@ -10,6 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android"
   },
@@ -17,6 +19,7 @@
   "dependencies": {
     "@capacitor/android": "^8.6.0",
     "@capacitor/core": "^8.6.0",
+    "@tauri-apps/api": "^2.13.0",
     "@yume-chan/adb": "^2.6.4",
     "@yume-chan/adb-credential-web": "^2.1.0",
     "@yume-chan/adb-daemon-webusb": "^2.3.2",
@@ -28,6 +31,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/w3c-web-usb": "^1.0.14",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
