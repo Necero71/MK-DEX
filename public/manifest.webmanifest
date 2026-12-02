@@ -1,14 +1,40 @@
 {
+  "id": "/MK-DEX/",
   "name": "MK-DEX — Display Link",
   "short_name": "MK-DEX",
-  "description": "Turn any screen into a Samsung DeX display over USB.",
+  "description": "Turn any screen into a Samsung DeX display over USB or Wi-Fi.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
   "orientation": "landscape",
   "background_color": "#1d2116",
   "theme_color": "#2f3524",
+  "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/wide-1.png",
+      "sizes": "1568x882",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "MK-DEX setup: link phone, display settings, pre-flight checklist"
+    },
+    {
+      "src": "screenshots/narrow-1.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "MK-DEX on a phone or tablet"
+    }
   ]
 }
